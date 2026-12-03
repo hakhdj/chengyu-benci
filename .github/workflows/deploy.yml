@@ -5,34 +5,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: download app
-        run: |
-          curl -sSL --retry 3 -o index.html "https://aka.doubaocdn.com/s/n3LizaR2vx"
-          wc -c index.html
-      - name: commit page
-        run: |
-          git config user.name github-actions
-          git config user.email actions@github.com
-          git add index.html
-          git commit -m "add h5 page" || echo no-change
-          git push origin main || echo push-skip
-      - uses: actions/configure-pages@v5
+      - name: publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-    steps:
-      - uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./
+          force_orphan: true
